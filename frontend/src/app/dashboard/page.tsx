@@ -14,7 +14,6 @@ import { toast } from 'sonner';
 import { todoAPI } from '@/lib/todoAPI';
 import { Todo, Tag } from '@/types/todo';
 import { AuthGuard } from '@/components/auth-guard';
-import { Navbar } from '@/components/navbar';
 import {
   PieChart,
   Pie,
@@ -23,19 +22,22 @@ import {
   Tooltip,
   Legend
 } from 'recharts';
-import { 
-  Search, 
-  Plus, 
-  Calendar, 
-  Filter, 
-  Clock, 
-  CheckCircle2, 
+import {
+  Search,
+  Plus,
+  Calendar,
+  Filter,
+  Clock,
+  CheckCircle2,
   Circle,
   AlertCircle,
   Tag as TagIcon,
   Trash2,
   Edit3,
-  ChevronDown
+  ChevronDown,
+  TrendingUp,
+  Target,
+  Award
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -61,7 +63,7 @@ const formatDueDate = (dueDate: string) => {
   const now = new Date();
   const diffMs = date.getTime() - now.getTime();
   const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-  
+
   if (diffDays < 0) {
     return { text: `${Math.abs(diffDays)}d overdue`, overdue: true };
   } else if (diffDays === 0) {
@@ -76,9 +78,9 @@ const formatDueDate = (dueDate: string) => {
 };
 
 const PRIORITY_COLORS = {
-  low: 'bg-blue-500',
-  medium: 'bg-yellow-500',
-  high: 'bg-red-500'
+  low: 'bg-[hsl(190,75%,55%)]',
+  medium: 'bg-[hsl(280,70%,60%)]',
+  high: 'bg-[hsl(0,70%,55%)]'
 };
 
 export default function DashboardPage() {
@@ -89,7 +91,7 @@ export default function DashboardPage() {
   const [priorityFilter, setPriorityFilter] = useState<'all' | 'low' | 'medium' | 'high'>('all');
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  
+
   // Form states
   const [newTodo, setNewTodo] = useState({
     title: '',
@@ -97,7 +99,7 @@ export default function DashboardPage() {
     priority: 'medium',
     due_date: ''
   });
-  
+
   const [editForm, setEditForm] = useState({
     title: '',
     description: '',
@@ -111,7 +113,7 @@ export default function DashboardPage() {
     const pendingCount = todos.filter(todo => todo.status === 'pending').length;
     const totalTasks = todos.length;
     const completedPercentage = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
-    const overdueCount = todos.filter(todo => 
+    const overdueCount = todos.filter(todo =>
       todo.status === 'pending' && todo.due_date && isOverdue(todo.due_date)
     ).length;
 
@@ -123,7 +125,7 @@ export default function DashboardPage() {
     { name: 'Pending', value: stats.pendingCount },
   ];
 
-  const COLORS = ['#55a868', '#4c72b0'];
+  const COLORS = ['hsl(175, 80%, 50%)', 'hsl(280, 70%, 60%)'];
 
   // Fetch todos on component mount
   useEffect(() => {
@@ -149,7 +151,7 @@ export default function DashboardPage() {
         todo.description?.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesStatus = statusFilter === 'all' || todo.status === statusFilter;
       const matchesPriority = priorityFilter === 'all' || todo.priority === priorityFilter;
-      
+
       return matchesSearch && matchesStatus && matchesPriority;
     });
   }, [todos, searchQuery, statusFilter, priorityFilter]);
@@ -243,10 +245,9 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <AuthGuard>
-        <div className="min-h-screen">
-          <Navbar />
+        <div className="min-h-screen bg-background scrollbar-dark">
           <div className="flex justify-center items-center h-64">
-            <div className="text-lg text-gray-600 dark:text-gray-300">Loading tasks...</div>
+            <div className="text-lg text-muted-foreground animate-pulse">Loading tasks...</div>
           </div>
         </div>
       </AuthGuard>
@@ -255,28 +256,26 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-[#FDFBF7] dark:bg-[#1a1a1a]">
-        <Navbar />
-        
-        <main className="container mx-auto px-4 py-6 space-y-6">
+      <div className="min-h-screen bg-background scrollbar-dark">
+        <main className="container mx-auto px-4 py-8 space-y-8">
           {/* Welcome Section */}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 animate-fade-in">
             <div>
-              <h1 className="text-3xl font-bold text-[#4F6F52] dark:text-[#86A789]">My Tasks</h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
-                You have {stats.pendingCount} pending and {stats.completedCount} completed tasks
+              <h1 className="text-4xl font-bold gradient-text">My Tasks</h1>
+              <p className="text-muted-foreground mt-2">
+                Manage your tasks efficiently and boost productivity
               </p>
             </div>
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-[#4F6F52] hover:bg-[#4F6F52]/90 gap-2">
+                <Button variant="gradient" className="gap-2 shadow-lg hover:shadow-xl">
                   <Plus className="w-4 h-4" />
                   New Task
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
+              <DialogContent className="sm:max-w-[500px] bg-card border-border">
                 <DialogHeader>
-                  <DialogTitle className="text-xl font-bold text-[#4F6F52]">Create New Task</DialogTitle>
+                  <DialogTitle className="text-xl font-bold gradient-text">Create New Task</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
@@ -286,6 +285,7 @@ export default function DashboardPage() {
                       value={newTodo.title}
                       onChange={(e) => setNewTodo({...newTodo, title: e.target.value})}
                       placeholder="Enter task title..."
+                      className="bg-input border-border"
                     />
                   </div>
                   <div className="space-y-2">
@@ -295,13 +295,14 @@ export default function DashboardPage() {
                       value={newTodo.description}
                       onChange={(e) => setNewTodo({...newTodo, description: e.target.value})}
                       placeholder="Enter description..."
+                      className="bg-input border-border"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="priority">Priority</Label>
                       <Select value={newTodo.priority} onValueChange={(value) => setNewTodo({...newTodo, priority: value})}>
-                        <SelectTrigger>
+                        <SelectTrigger className="bg-input border-border">
                           <SelectValue placeholder="Select priority" />
                         </SelectTrigger>
                         <SelectContent>
@@ -318,6 +319,7 @@ export default function DashboardPage() {
                         type="datetime-local"
                         value={newTodo.due_date}
                         onChange={(e) => setNewTodo({...newTodo, due_date: e.target.value})}
+                        className="bg-input border-border"
                       />
                     </div>
                   </div>
@@ -326,7 +328,7 @@ export default function DashboardPage() {
                   <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
                     Cancel
                   </Button>
-                  <Button className="bg-[#4F6F52] hover:bg-[#4F6F52]/90" onClick={handleCreateTodo}>
+                  <Button variant="gradient" onClick={handleCreateTodo}>
                     Create Task
                   </Button>
                 </div>
@@ -335,55 +337,55 @@ export default function DashboardPage() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-[#86A789]/10 rounded-lg">
-                    <Clock className="w-5 h-5 text-[#4F6F52]" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-slide-up">
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(175,80%,50%)] to-[hsl(280,70%,60%)] shadow-lg">
+                    <Target className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-[#4F6F52]">{stats.totalTasks}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Total Tasks</div>
+                    <div className="text-3xl font-bold text-foreground">{stats.totalTasks}</div>
+                    <div className="text-sm text-muted-foreground">Total Tasks</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                    <Circle className="w-5 h-5 text-blue-600" />
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-[hsl(190,75%,55%)] shadow-lg">
+                    <Clock className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-blue-600">{stats.pendingCount}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Active</div>
+                    <div className="text-3xl font-bold text-[hsl(190,75%,55%)]">{stats.pendingCount}</div>
+                    <div className="text-sm text-muted-foreground">Active</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-[hsl(175,80%,50%)] shadow-lg">
+                    <CheckCircle2 className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-green-600">{stats.completedPercentage}%</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Completed</div>
+                    <div className="text-3xl font-bold text-[hsl(175,80%,50%)]">{stats.completedPercentage}%</div>
+                    <div className="text-sm text-muted-foreground">Completed</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-red-100 dark:bg-red-900/20 rounded-lg">
-                    <AlertCircle className="w-5 h-5 text-red-600" />
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-[hsl(0,70%,55%)] shadow-lg">
+                    <AlertCircle className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-red-600">{stats.overdueCount}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Overdue</div>
+                    <div className="text-3xl font-bold text-[hsl(0,70%,55%)]">{stats.overdueCount}</div>
+                    <div className="text-sm text-muted-foreground">Overdue</div>
                   </div>
                 </div>
               </CardContent>
@@ -391,21 +393,21 @@ export default function DashboardPage() {
           </div>
 
           {/* Search and Filters */}
-          <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
+          <Card className="border-border bg-card shadow-lg animate-scale-in">
             <CardContent className="p-4">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     placeholder="Search tasks..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
+                    className="pl-10 bg-input border-border"
                   />
                 </div>
                 <div className="flex gap-2">
                   <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
-                    <SelectTrigger className="w-[150px]">
+                    <SelectTrigger className="w-[150px] bg-input border-border">
                       <Filter className="w-4 h-4 mr-2" />
                       <SelectValue placeholder="Status" />
                     </SelectTrigger>
@@ -416,7 +418,7 @@ export default function DashboardPage() {
                     </SelectContent>
                   </Select>
                   <Select value={priorityFilter} onValueChange={(v) => setPriorityFilter(v as any)}>
-                    <SelectTrigger className="w-[150px]">
+                    <SelectTrigger className="w-[150px] bg-input border-border">
                       <ChevronDown className="w-4 h-4 mr-2" />
                       <SelectValue placeholder="Priority" />
                     </SelectTrigger>
@@ -436,21 +438,24 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Task List */}
             <div className="lg:col-span-2">
-              <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
+              <Card className="border-border bg-card shadow-lg animate-scale-in">
                 <CardHeader>
-                  <CardTitle className="text-[#4F6F52]">Tasks ({filteredTodos.length})</CardTitle>
+                  <CardTitle className="text-foreground flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-[hsl(175,80%,50%)]" />
+                    Tasks ({filteredTodos.length})
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {filteredTodos.length === 0 ? (
                     <div className="text-center py-12">
-                      <div className="text-gray-400 mb-2">
-                        {searchQuery || statusFilter !== 'all' || priorityFilter !== 'all' 
-                          ? 'No tasks match your filters' 
+                      <div className="text-muted-foreground mb-4">
+                        {searchQuery || statusFilter !== 'all' || priorityFilter !== 'all'
+                          ? 'No tasks match your filters'
                           : 'No tasks yet. Create one to get started!'}
                       </div>
                       {!searchQuery && statusFilter === 'all' && priorityFilter === 'all' && (
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="gradient"
                           onClick={() => setIsCreateDialogOpen(true)}
                           className="mt-4"
                         >
@@ -460,17 +465,17 @@ export default function DashboardPage() {
                       )}
                     </div>
                   ) : (
-                    <ul className="space-y-3">
+                    <ul className="space-y-3 scrollbar-dark max-h-[600px] overflow-y-auto pr-2">
                       {filteredTodos.map((todo) => {
                         const dueDateInfo = todo.due_date ? formatDueDate(todo.due_date) : null;
                         return (
                           <li
                             key={todo.id}
                             className={cn(
-                              "flex flex-col p-4 rounded-lg border transition-all duration-200",
+                              "flex flex-col p-4 rounded-xl border transition-all duration-300 card-lift",
                               todo.status === 'completed'
-                                ? 'bg-gray-50 dark:bg-gray-900/50 border-gray-200 dark:border-gray-700'
-                                : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:shadow-md'
+                                ? 'bg-muted/50 border-border/50'
+                                : 'bg-card border-border hover:border-[hsl(175,80%,50%)]/50'
                             )}
                           >
                             <div className="flex items-start justify-between gap-3">
@@ -480,26 +485,24 @@ export default function DashboardPage() {
                                   checked={todo.status === 'completed'}
                                   onCheckedChange={() => handleToggleTodo(todo.id)}
                                   className={cn(
-                                    "mt-1",
-                                    todo.status === 'completed' 
-                                      ? 'bg-[#4F6F52] border-[#4F6F52]' 
-                                      : 'border-gray-300'
+                                    "mt-1 data-[state=checked]:bg-[hsl(175,80%,50%)] data-[state=checked]:border-[hsl(175,80%,50%)]",
+                                    "transition-all duration-200"
                                   )}
                                 />
                                 <div className="flex-1">
                                   <label
                                     htmlFor={todo.id}
                                     className={cn(
-                                      "font-medium cursor-pointer",
-                                      todo.status === 'completed' 
-                                        ? 'line-through text-gray-400' 
-                                        : 'text-gray-900 dark:text-gray-100'
+                                      "font-medium cursor-pointer transition-all duration-200",
+                                      todo.status === 'completed'
+                                        ? 'line-through text-muted-foreground'
+                                        : 'text-foreground'
                                     )}
                                   >
                                     {todo.title}
                                   </label>
                                   {todo.description && (
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                    <p className="text-sm text-muted-foreground mt-1">
                                       {todo.description}
                                     </p>
                                   )}
@@ -508,10 +511,10 @@ export default function DashboardPage() {
                                       variant={todo.priority === 'high' ? 'destructive' :
                                              todo.priority === 'medium' ? 'secondary' : 'outline'}
                                       className={cn(
-                                        "text-xs",
-                                        todo.priority === 'high' && 'bg-red-500 hover:bg-red-600',
-                                        todo.priority === 'medium' && 'bg-yellow-500 hover:bg-yellow-600 text-white',
-                                        todo.priority === 'low' && 'bg-blue-500 hover:bg-blue-600 text-white'
+                                        "text-xs transition-all duration-200",
+                                        todo.priority === 'high' && 'bg-[hsl(0,70%,55%)] hover:bg-[hsl(0,70%,50%)]',
+                                        todo.priority === 'medium' && 'bg-[hsl(280,70%,60%)] hover:bg-[hsl(280,70%,55%)] text-white',
+                                        todo.priority === 'low' && 'bg-[hsl(190,75%,55%)] hover:bg-[hsl(190,75%,50%)] text-white'
                                       )}
                                     >
                                       {todo.priority ? todo.priority.charAt(0).toUpperCase() + todo.priority.slice(1) : "Medium"}
@@ -520,8 +523,10 @@ export default function DashboardPage() {
                                       <Badge
                                         variant="outline"
                                         className={cn(
-                                          "text-xs gap-1",
-                                          dueDateInfo.overdue && 'border-red-500 text-red-500'
+                                          "text-xs gap-1 transition-all duration-200",
+                                          dueDateInfo.overdue 
+                                            ? 'border-[hsl(0,70%,55%)] text-[hsl(0,70%,55%)]' 
+                                            : 'border-border text-muted-foreground'
                                         )}
                                       >
                                         <Calendar className="w-3 h-3" />
@@ -536,7 +541,7 @@ export default function DashboardPage() {
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => openEditDialog(todo)}
-                                  className="h-8 w-8"
+                                  className="h-8 w-8 hover:bg-accent transition-colors"
                                 >
                                   <Edit3 className="w-4 h-4" />
                                 </Button>
@@ -544,7 +549,7 @@ export default function DashboardPage() {
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => handleDeleteTodo(todo.id)}
-                                  className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50"
+                                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </Button>
@@ -560,10 +565,13 @@ export default function DashboardPage() {
             </div>
 
             {/* Sidebar - Chart */}
-            <div>
-              <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
+            <div className="space-y-6">
+              <Card className="border-border bg-card shadow-lg animate-scale-in">
                 <CardHeader>
-                  <CardTitle className="text-[#4F6F52]">Task Overview</CardTitle>
+                  <CardTitle className="text-foreground flex items-center gap-2">
+                    <Award className="w-5 h-5 text-[hsl(280,70%,60%)]" />
+                    Task Overview
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="h-64">
@@ -582,21 +590,74 @@ export default function DashboardPage() {
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip />
+                        <Tooltip 
+                          contentStyle={{ 
+                            backgroundColor: 'hsl(220, 20%, 12%)', 
+                            border: '1px solid hsl(220, 20%, 20%)',
+                            borderRadius: '8px',
+                            color: 'hsl(220, 15%, 95%)'
+                          }} 
+                        />
                         <Legend />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
                   <div className="grid grid-cols-2 gap-4 mt-4">
-                    <div className="text-center p-3 rounded-lg bg-green-50 dark:bg-green-900/20">
-                      <div className="text-2xl font-bold text-green-600">{stats.completedCount}</div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Completed</div>
+                    <div className="text-center p-4 rounded-xl bg-[hsl(175,80%,50%)]/10 border border-[hsl(175,80%,50%)]/20">
+                      <div className="text-2xl font-bold text-[hsl(175,80%,50%)]">{stats.completedCount}</div>
+                      <div className="text-sm text-muted-foreground">Completed</div>
                     </div>
-                    <div className="text-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-                      <div className="text-2xl font-bold text-blue-600">{stats.pendingCount}</div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Pending</div>
+                    <div className="text-center p-4 rounded-xl bg-[hsl(190,75%,55%)]/10 border border-[hsl(190,75%,55%)]/20">
+                      <div className="text-2xl font-bold text-[hsl(190,75%,55%)]">{stats.pendingCount}</div>
+                      <div className="text-sm text-muted-foreground">Pending</div>
                     </div>
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Quick Stats Card */}
+              <Card className="border-border bg-card shadow-lg animate-scale-in" style={{ animationDelay: '0.1s' }}>
+                <CardHeader>
+                  <CardTitle className="text-foreground">Productivity Score</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-center py-4">
+                    <div className="relative w-32 h-32">
+                      <svg className="w-full h-full transform -rotate-90">
+                        <circle
+                          cx="64"
+                          cy="64"
+                          r="56"
+                          stroke="hsl(220, 20%, 15%)"
+                          strokeWidth="16"
+                          fill="none"
+                        />
+                        <circle
+                          cx="64"
+                          cy="64"
+                          r="56"
+                          stroke="url(#gradient)"
+                          strokeWidth="16"
+                          fill="none"
+                          strokeDasharray={`${(stats.completedPercentage / 100) * 351.86} 351.86`}
+                          strokeLinecap="round"
+                          className="transition-all duration-1000 ease-out"
+                        />
+                        <defs>
+                          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="hsl(175, 80%, 50%)" />
+                            <stop offset="100%" stopColor="hsl(280, 70%, 60%)" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-3xl font-bold gradient-text">{stats.completedPercentage}%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-center text-sm text-muted-foreground">
+                    {stats.completedPercentage >= 80 ? '🎉 Excellent!' : stats.completedPercentage >= 50 ? '👍 Good progress!' : '💪 Keep going!'}
+                  </p>
                 </CardContent>
               </Card>
             </div>
@@ -605,9 +666,9 @@ export default function DashboardPage() {
 
         {/* Edit Dialog */}
         <Dialog open={!!editingTodo} onOpenChange={(open) => !open && setEditingTodo(null)}>
-          <DialogContent className="sm:max-w-[500px]">
+          <DialogContent className="sm:max-w-[500px] bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-[#4F6F52]">Edit Task</DialogTitle>
+              <DialogTitle className="text-xl font-bold gradient-text">Edit Task</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
@@ -616,6 +677,7 @@ export default function DashboardPage() {
                   id="edit-title"
                   value={editForm.title}
                   onChange={(e) => setEditForm({...editForm, title: e.target.value})}
+                  className="bg-input border-border"
                 />
               </div>
               <div className="space-y-2">
@@ -624,13 +686,14 @@ export default function DashboardPage() {
                   id="edit-description"
                   value={editForm.description}
                   onChange={(e) => setEditForm({...editForm, description: e.target.value})}
+                  className="bg-input border-border"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-priority">Priority</Label>
                   <Select value={editForm.priority} onValueChange={(value) => setEditForm({...editForm, priority: value})}>
-                    <SelectTrigger>
+                    <SelectTrigger className="bg-input border-border">
                       <SelectValue placeholder="Select priority" />
                     </SelectTrigger>
                     <SelectContent>
@@ -647,6 +710,7 @@ export default function DashboardPage() {
                     type="datetime-local"
                     value={editForm.due_date}
                     onChange={(e) => setEditForm({...editForm, due_date: e.target.value})}
+                    className="bg-input border-border"
                   />
                 </div>
               </div>
@@ -655,7 +719,7 @@ export default function DashboardPage() {
               <Button variant="outline" onClick={() => setEditingTodo(null)}>
                 Cancel
               </Button>
-              <Button className="bg-[#4F6F52] hover:bg-[#4F6F52]/90" onClick={handleEditSubmit}>
+              <Button variant="gradient" onClick={handleEditSubmit}>
                 Update Task
               </Button>
             </div>

@@ -1,84 +1,99 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { authAPI } from '@/lib/authAPI';
+import { Sidebar } from '@/components/sidebar';
 import { ModeToggle } from '@/components/mode-toggle';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Bell, Menu } from 'lucide-react';
+import { authAPI } from '@/lib/authAPI';
+import { cn } from '@/lib/utils';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const pathname = usePathname();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [username, setUsername] = useState('User');
 
   useEffect(() => {
     setIsAdmin(authAPI.isAdmin());
+    setUsername(
+      localStorage.getItem('username') ||
+      localStorage.getItem('email')?.split('@')[0] ||
+      'User'
+    );
   }, []);
 
-  const handleLogout = () => {
-    authAPI.logout();
-    window.location.href = '/login';
-  };
-
-  const navItems = [
-    { name: 'Tasks', href: '/dashboard' },
-    ...(isAdmin ? [{ name: 'Admin Dashboard', href: '/admin' }] : []),
-  ];
-
   return (
-    <div className="flex h-screen bg-[#FDFBF7] dark:bg-[#FDFBF7]">
+    <div className="min-h-screen bg-background">
       {/* Sidebar */}
-      <div className={`bg-[#4F6F52] text-white transition-all duration-300 ${isSidebarOpen ? 'w-64' : 'w-16'}`}>
-        <div className="p-4 border-b border-[#86A789]">
-          <h1 className={`text-xl font-bold ${!isSidebarOpen && 'hidden'}`}>Tropical Tasks</h1>
-        </div>
-        <nav className="p-2">
-          <ul>
-            {navItems.map((item) => (
-              <li key={item.href} className="mb-1">
-                <Link href={item.href}>
-                  <Button
-                    variant="ghost"
-                    className={`w-full justify-start text-white hover:bg-[#86A789] ${
-                      pathname === item.href ? 'bg-[#86A789]' : ''
-                    } ${!isSidebarOpen && 'justify-center'}`}
-                  >
-                    <span className={isSidebarOpen ? '' : 'sr-only'}>{item.name}</span>
-                  </Button>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="absolute bottom-0 w-full p-4 border-t border-[#86A789]">
-          <Button
-            onClick={handleLogout}
-            variant="outline"
-            className="w-full text-white border-white hover:bg-[#86A789]"
-          >
-            Logout
-          </Button>
-        </div>
-      </div>
+      <Sidebar isAdmin={isAdmin} />
 
-      {/* Main Content */}
-      <div className="flex-1 overflow-auto">
-        <header className="bg-white dark:bg-[#FDFBF7] shadow-sm p-4 flex justify-between items-center border-b border-[#D2E3C8]">
-          <h2 className="text-xl font-semibold text-[#3A3A3A] dark:text-[#3A3A3A]">
-            Task Management
-          </h2>
-          <div className="flex items-center space-x-4">
+      {/* Main Content Area */}
+      <div
+        className={cn(
+          'transition-all duration-500 ease-out',
+          'lg:ml-64'
+        )}
+      >
+        {/* Top Header */}
+        <header className="sticky top-0 z-30 h-16 bg-background/80 backdrop-blur-xl border-b border-white/5 px-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            {/* Mobile Menu Toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden text-white/60 hover:text-white"
+            >
+              <Menu className="w-5 h-5" />
+            </Button>
+
+            {/* Sidebar Toggle (Desktop) */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarExpanded(!sidebarExpanded)}
+              className="hidden lg:flex text-white/60 hover:text-white"
+            >
+              <Menu className="w-5 h-5" />
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Notifications */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white/60 hover:text-white relative"
+            >
+              <Bell className="w-5 h-5" strokeWidth={1.5} />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[hsl(175,80%,50%)] rounded-full" />
+            </Button>
+
+            {/* Theme Toggle */}
             <ModeToggle />
-            <span className="text-[#3A3A3A] dark:text-[#3A3A3A]">Welcome back!</span>
+
+            {/* User Avatar */}
+            <div className="flex items-center gap-3 pl-3 border-l border-white/5">
+              <div className="hidden sm:flex items-center gap-2">
+                <Avatar className="w-8 h-8 ring-2 ring-white/10">
+                  <AvatarFallback className="bg-gradient-to-br from-[hsl(175,80%,50%)] to-[hsl(280,70%,60%)] text-white text-sm font-semibold">
+                    {username.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm text-white/80 hidden md:block">{username}</span>
+              </div>
+            </div>
           </div>
         </header>
-        <main className="p-6 bg-[#FDFBF7] dark:bg-[#FDFBF7]">
+
+        {/* Page Content */}
+        <main className="p-6">
           {children}
         </main>
       </div>

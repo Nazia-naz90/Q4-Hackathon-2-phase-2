@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { todoAPI } from '@/lib/todoAPI';
 import { AuthGuard } from '@/components/auth-guard';
-import { Navbar } from '@/components/navbar';
-import { Users, CheckCircle, AlertCircle, BarChart3 } from 'lucide-react';
+import { Users, CheckCircle, AlertCircle, BarChart3, TrendingUp, Activity } from 'lucide-react';
 import {
   PieChart,
   Pie,
@@ -62,10 +61,9 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <AuthGuard requireAdmin>
-        <div className="min-h-screen">
-          <Navbar />
+        <div className="min-h-screen bg-background scrollbar-dark">
           <div className="flex justify-center items-center h-64">
-            <div className="text-lg text-gray-600 dark:text-gray-300">Loading admin data...</div>
+            <div className="text-lg text-muted-foreground animate-pulse">Loading admin data...</div>
           </div>
         </div>
       </AuthGuard>
@@ -75,10 +73,9 @@ export default function AdminDashboardPage() {
   if (!adminStats) {
     return (
       <AuthGuard requireAdmin>
-        <div className="min-h-screen">
-          <Navbar />
+        <div className="min-h-screen bg-background scrollbar-dark">
           <div className="flex justify-center items-center h-64">
-            <div className="text-lg text-gray-600 dark:text-gray-300">Failed to load admin data</div>
+            <div className="text-lg text-muted-foreground">Failed to load admin data</div>
           </div>
         </div>
       </AuthGuard>
@@ -96,71 +93,70 @@ export default function AdminDashboardPage() {
     { name: 'High', value: adminStats.tasks_by_priority.high },
   ];
 
-  const COLORS = ['#55a868', '#4c72b0'];
+  const COLORS = ['hsl(175, 80%, 50%)', 'hsl(280, 70%, 60%)'];
+  const PRIORITY_COLORS = ['hsl(190, 75%, 55%)', 'hsl(280, 70%, 60%)', 'hsl(0, 70%, 55%)'];
 
   return (
     <AuthGuard requireAdmin>
-      <div className="min-h-screen bg-[#FDFBF7] dark:bg-[#1a1a1a]">
-        <Navbar />
-        
-        <main className="container mx-auto px-4 py-6 space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold text-[#4F6F52] dark:text-[#86A789]">Admin Dashboard</h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
+      <div className="min-h-screen bg-background scrollbar-dark">
+        <main className="container mx-auto px-4 py-8 space-y-8">
+          <div className="animate-fade-in">
+            <h1 className="text-4xl font-bold gradient-text">Admin Dashboard</h1>
+            <p className="text-muted-foreground mt-2">
               Overview of all users and tasks in the system
             </p>
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
-                    <Users className="w-5 h-5 text-purple-600" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-slide-up">
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(280,70%,60%)] to-[hsl(260,75%,65%)] shadow-lg">
+                    <Users className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-purple-600">{adminStats.total_users}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Total Users</div>
+                    <div className="text-3xl font-bold text-[hsl(280,70%,60%)]">{adminStats.total_users}</div>
+                    <div className="text-sm text-muted-foreground">Total Users</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-[#86A789]/10 rounded-lg">
-                    <BarChart3 className="w-5 h-5 text-[#4F6F52]" />
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(175,80%,50%)] to-[hsl(190,75%,55%)] shadow-lg">
+                    <BarChart3 className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-[#4F6F52]">{adminStats.total_tasks}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Total Tasks</div>
+                    <div className="text-3xl font-bold text-[hsl(175,80%,50%)]">{adminStats.total_tasks}</div>
+                    <div className="text-sm text-muted-foreground">Total Tasks</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-                    <CheckCircle className="w-5 h-5 text-green-600" />
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-[hsl(175,80%,50%)] shadow-lg">
+                    <CheckCircle className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-green-600">{adminStats.tasks_by_status.completed}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Completed</div>
+                    <div className="text-3xl font-bold text-[hsl(175,80%,50%)]">{adminStats.tasks_by_status.completed}</div>
+                    <div className="text-sm text-muted-foreground">Completed</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
-                    <AlertCircle className="w-5 h-5 text-orange-600" />
+            <Card className="border-border bg-card shadow-lg card-lift">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-[hsl(280,70%,60%)] shadow-lg">
+                    <AlertCircle className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-orange-600">{adminStats.tasks_by_status.pending}</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Pending</div>
+                    <div className="text-3xl font-bold text-[hsl(280,70%,60%)]">{adminStats.tasks_by_status.pending}</div>
+                    <div className="text-sm text-muted-foreground">Pending</div>
                   </div>
                 </div>
               </CardContent>
@@ -168,11 +164,14 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Charts Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-scale-in">
             {/* Pie Chart - Task Status */}
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
+            <Card className="border-border bg-card shadow-lg">
               <CardHeader>
-                <CardTitle className="text-[#4F6F52]">Task Status</CardTitle>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-[hsl(175,80%,50%)]" />
+                  Task Status
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-80">
@@ -191,7 +190,14 @@ export default function AdminDashboardPage() {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(220, 20%, 12%)', 
+                          border: '1px solid hsl(220, 20%, 20%)',
+                          borderRadius: '8px',
+                          color: 'hsl(220, 15%, 95%)'
+                        }} 
+                      />
                       <Legend />
                     </PieChart>
                   </ResponsiveContainer>
@@ -200,9 +206,12 @@ export default function AdminDashboardPage() {
             </Card>
 
             {/* Bar Chart - Task Priority */}
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
+            <Card className="border-border bg-card shadow-lg">
               <CardHeader>
-                <CardTitle className="text-[#4F6F52]">Tasks by Priority</CardTitle>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-[hsl(280,70%,60%)]" />
+                  Tasks by Priority
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-80">
@@ -211,12 +220,23 @@ export default function AdminDashboardPage() {
                       data={priorityChartData}
                       margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 20%)" />
+                      <XAxis dataKey="name" stroke="hsl(220, 15%, 65%)" />
+                      <YAxis stroke="hsl(220, 15%, 65%)" />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(220, 20%, 12%)', 
+                          border: '1px solid hsl(220, 20%, 20%)',
+                          borderRadius: '8px',
+                          color: 'hsl(220, 15%, 95%)'
+                        }} 
+                      />
                       <Legend />
-                      <Bar dataKey="value" name="Task Count" fill="#8884d8" />
+                      <Bar dataKey="value" name="Task Count" radius={[8, 8, 0, 0]}>
+                        {priorityChartData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={PRIORITY_COLORS[index % PRIORITY_COLORS.length]} />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -224,9 +244,12 @@ export default function AdminDashboardPage() {
             </Card>
 
             {/* Line Chart - Recent Task Activity */}
-            <Card className="border-[#D2E3C8] bg-white dark:bg-[#1a1a1a] dark:border-[#D2E3C8] shadow-sm">
+            <Card className="border-border bg-card shadow-lg">
               <CardHeader>
-                <CardTitle className="text-[#4F6F52]">Recent Activity</CardTitle>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-[hsl(190,75%,55%)]" />
+                  Recent Activity
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-80">
@@ -235,18 +258,32 @@ export default function AdminDashboardPage() {
                       data={adminStats.recent_task_activity}
                       margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="date" />
-                      <YAxis />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 20%)" />
+                      <XAxis dataKey="date" stroke="hsl(220, 15%, 65%)" />
+                      <YAxis stroke="hsl(220, 15%, 65%)" />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(220, 20%, 12%)', 
+                          border: '1px solid hsl(220, 20%, 20%)',
+                          borderRadius: '8px',
+                          color: 'hsl(220, 15%, 95%)'
+                        }} 
+                      />
                       <Legend />
                       <Line
                         type="monotone"
                         dataKey="count"
                         name="Tasks Created"
-                        stroke="#8884d8"
-                        activeDot={{ r: 8 }}
+                        stroke="url(#activityGradient)"
+                        strokeWidth={3}
+                        activeDot={{ r: 8, fill: 'hsl(175, 80%, 50%)' }}
                       />
+                      <defs>
+                        <linearGradient id="activityGradient" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stopColor="hsl(175, 80%, 50%)" />
+                          <stop offset="100%" stopColor="hsl(280, 70%, 60%)" />
+                        </linearGradient>
+                      </defs>
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

@@ -48,32 +48,40 @@ export default function SignupPage() {
       localStorage.setItem('username', values.username);
       localStorage.setItem('email', values.email);
       router.push('/login');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Signup error:', error);
-      toast.error(error.response?.data?.detail || 'Failed to create account. Please try again.');
+      toast.error(error?.response?.data?.detail || 'Failed to create account. Please try again.');
     } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#FDFBF7] to-[#D2E3C8]/30 dark:from-[#1a1a1a] dark:to-[#2d2d2d]">
+    <div className="min-h-screen flex flex-col bg-background scrollbar-dark">
+      {/* Animated Background */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-[hsl(175,80%,50%)]/10 rounded-full blur-3xl animate-float" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-[hsl(280,70%,60%)]/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }} />
+      </div>
+
       {/* Header */}
-      <header className="p-4">
+      <header className="p-6 relative z-10">
         <div className="container mx-auto flex items-center gap-2">
-          <Leaf className="w-6 h-6 text-[#4F6F52]" />
-          <span className="text-xl font-bold text-[#4F6F52]">Tropical Tasks</span>
+          <div className="p-2 rounded-xl bg-gradient-to-br from-[hsl(175,80%,50%)] to-[hsl(280,70%,60%)] shadow-lg">
+            <Leaf className="w-6 h-6 text-white" />
+          </div>
+          <span className="text-xl font-bold gradient-text">Tropical Tasks</span>
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md shadow-xl bg-white/80 backdrop-blur border-[#D2E3C8] dark:bg-[#1a1a1a]/80 dark:border-[#D2E3C8]">
+      <div className="flex-1 flex items-center justify-center p-4 relative z-10">
+        <Card className="w-full max-w-md shadow-2xl bg-card border-border card-lift">
           <CardHeader className="space-y-1 text-center">
-            <div className="mx-auto w-12 h-12 bg-[#86A789]/10 rounded-full flex items-center justify-center mb-2">
-              <Leaf className="w-6 h-6 text-[#4F6F52]" />
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-[hsl(175,80%,50%)] to-[hsl(280,70%,60%)] flex items-center justify-center mb-4 shadow-lg">
+              <Leaf className="w-8 h-8 text-white" />
             </div>
-            <CardTitle className="text-2xl font-bold text-[#4F6F52]">Create Account</CardTitle>
-            <CardDescription className="text-[#3A3A3A] dark:text-[#86A789]">
+            <CardTitle className="text-3xl font-bold gradient-text">Create Account</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Enter your details to create a new account
             </CardDescription>
           </CardHeader>
@@ -85,12 +93,12 @@ export default function SignupPage() {
                   name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[#3A3A3A] dark:text-[#86A789]">Username</FormLabel>
+                      <FormLabel className="text-foreground">Username</FormLabel>
                       <FormControl>
-                        <Input 
-                          placeholder="johndoe" 
-                          {...field} 
-                          className="bg-white/50 dark:bg-[#1a1a1a]/50 border-[#D2E3C8]"
+                        <Input
+                          placeholder="johndoe"
+                          {...field}
+                          className="bg-input border-border focus:border-[hsl(175,80%,50%)] transition-colors"
                         />
                       </FormControl>
                       <FormMessage />
@@ -102,13 +110,13 @@ export default function SignupPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[#3A3A3A] dark:text-[#86A789]">Email</FormLabel>
+                      <FormLabel className="text-foreground">Email</FormLabel>
                       <FormControl>
-                        <Input 
-                          placeholder="john@example.com" 
-                          type="email" 
-                          {...field} 
-                          className="bg-white/50 dark:bg-[#1a1a1a]/50 border-[#D2E3C8]"
+                        <Input
+                          placeholder="john@example.com"
+                          type="email"
+                          {...field}
+                          className="bg-input border-border focus:border-[hsl(175,80%,50%)] transition-colors"
                         />
                       </FormControl>
                       <FormMessage />
@@ -120,14 +128,14 @@ export default function SignupPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[#3A3A3A] dark:text-[#86A789]">Password</FormLabel>
+                      <FormLabel className="text-foreground">Password</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Input 
-                            type={showPassword ? 'text' : 'password'} 
-                            placeholder="••••••" 
-                            {...field} 
-                            className="bg-white/50 dark:bg-[#1a1a1a]/50 border-[#D2E3C8] pr-10"
+                          <Input
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder="••••••"
+                            {...field}
+                            className="bg-input border-border focus:border-[hsl(175,80%,50%)] transition-colors pr-10"
                           />
                           <Button
                             type="button"
@@ -137,9 +145,9 @@ export default function SignupPage() {
                             onClick={() => setShowPassword(!showPassword)}
                           >
                             {showPassword ? (
-                              <EyeOff className="h-4 w-4 text-gray-400" />
+                              <EyeOff className="h-4 w-4 text-muted-foreground" />
                             ) : (
-                              <Eye className="h-4 w-4 text-gray-400" />
+                              <Eye className="h-4 w-4 text-muted-foreground" />
                             )}
                           </Button>
                         </div>
@@ -148,9 +156,10 @@ export default function SignupPage() {
                     </FormItem>
                   )}
                 />
-                <Button 
-                  type="submit" 
-                  className="w-full bg-[#4F6F52] hover:bg-[#4F6F52]/90 shadow-md" 
+                <Button
+                  type="submit"
+                  variant="gradient"
+                  className="w-full shadow-lg hover:shadow-xl transition-all duration-300"
                   disabled={isLoading}
                 >
                   {isLoading ? (
@@ -164,11 +173,11 @@ export default function SignupPage() {
                 </Button>
               </form>
             </Form>
-            <div className="mt-6 text-center text-sm text-[#3A3A3A] dark:text-[#86A789]">
+            <div className="mt-6 text-center text-sm text-muted-foreground">
               Already have an account?{' '}
-              <a 
-                href="/login" 
-                className="font-medium text-[#4F6F52] hover:text-[#4F6F52]/80 underline-offset-4 hover:underline"
+              <a
+                href="/login"
+                className="font-medium text-[hsl(175,80%,50%)] hover:text-[hsl(280,70%,60%)] transition-colors underline-offset-4 hover:underline"
               >
                 Sign in
               </a>
